@@ -24,7 +24,13 @@
   header .who{font-size:12px;opacity:.85;text-align:right;min-width:0}
   header .who div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   header h1{white-space:nowrap}
-  @media(max-width:430px){header .who #whoEmail{max-width:90px}}
+  header button{white-space:nowrap}
+  @media(max-width:430px){
+    header .row{gap:6px}
+    header h1{font-size:15px}
+    header .who{display:none}
+    header button{padding:6px 8px;font-size:13px}
+  }
   header button{background:rgba(255,255,255,.15);border:0;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer}
   main{max-width:960px;margin:0 auto;padding:14px 14px 40px}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
@@ -103,48 +109,50 @@
 <!-- 登入 -->
 <div id="loginView" class="hidden">
   <form class="login" id="loginForm">
-    <h2>📅 到期提醒系统</h2>
-    <p>Eternalgy · 车险 / Road Tax / 证书 / 执照</p>
-    <div class="tabs"><button type="button" class="tab active" data-mode="staff">员工登入</button><button type="button" class="tab" data-mode="admin">管理员登入</button></div>
+    <h2 data-t>📅 到期提醒系统</h2>
+    <p data-t>Eternalgy · 车险 / Road Tax / 证书 / 执照</p>
+    <div class="tabs"><button type="button" class="tab active" data-mode="staff" data-t>员工登入</button><button type="button" class="tab" data-mode="admin" data-t>管理员登入</button></div>
     <div id="staffFields">
-      <label>名字 Name</label>
+      <label data-t>名字</label>
       <input class="inp" id="loginName" autocomplete="username">
-      <label>4 位 PIN</label>
+      <label data-t>4 位 PIN</label>
       <input class="inp pin" id="loginPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="current-password">
     </div>
     <div id="adminFields" class="hidden">
       <label>Email</label>
       <input class="inp" type="email" id="loginEmail" autocomplete="username">
-      <label>密码 Password</label>
+      <label data-t>密码</label>
       <input class="inp" type="password" id="loginPass" autocomplete="current-password">
     </div>
     <div class="err" id="loginErr"></div>
-    <button class="btn primary" style="width:100%;margin-top:8px" id="loginBtn">登入</button>
+    <button class="btn primary" style="width:100%;margin-top:8px" id="loginBtn" data-t>登入</button>
+    <button type="button" class="btn langBtn" style="width:100%;margin-top:10px">🌐 English</button>
   </form>
 </div>
 
 <!-- 主页 -->
 <div id="appView" class="hidden">
   <header><div class="row">
-    <h1>📅 到期提醒</h1>
+    <h1 data-t>📅 到期提醒</h1>
     <div class="who"><div id="whoEmail"></div><div id="whoRole"></div></div>
-    <button id="staffBtn" class="hidden">👥 员工</button>
-    <button id="logoutBtn">登出</button>
+    <button class="langBtn" title="Language">EN</button>
+    <button id="staffBtn" class="hidden" data-t>👥 员工</button>
+    <button id="logoutBtn" data-t>登出</button>
   </div></header>
   <main>
     <div class="stats">
-      <button class="stat red" data-f="expired"><div class="n" id="cExpired">0</div><div class="l">已过期</div></button>
-      <button class="stat orange" data-f="soon"><div class="n" id="cSoon">0</div><div class="l">30天内到期</div></button>
-      <button class="stat green" data-f="ok"><div class="n" id="cOk">0</div><div class="l">正常</div></button>
-      <button class="stat active" data-f="all"><div class="n" id="cAll">0</div><div class="l">全部</div></button>
+      <button class="stat red" data-f="expired"><div class="n" id="cExpired">0</div><div class="l" data-t>已过期</div></button>
+      <button class="stat orange" data-f="soon"><div class="n" id="cSoon">0</div><div class="l" data-t>30天内到期</div></button>
+      <button class="stat green" data-f="ok"><div class="n" id="cOk">0</div><div class="l" data-t>正常</div></button>
+      <button class="stat active" data-f="all"><div class="n" id="cAll">0</div><div class="l" data-t>全部</div></button>
     </div>
     <div class="toolbar">
-      <button class="btn primary hidden" id="addBtn">＋ 新增</button>
-      <input type="search" id="q" placeholder="🔍 搜寻 名称 / 车牌 / 持有人 / 号码">
-      <button class="btn hidden" id="trashBtn">🗑 垃圾桶</button>
+      <button class="btn primary hidden" id="addBtn" data-t>＋ 新增</button>
+      <input type="search" id="q" placeholder="🔍 搜寻 名称 / 车牌 / 持有人 / 号码" data-tp>
+      <button class="btn hidden" id="trashBtn" data-t>🗑 垃圾桶</button>
       <select class="inp" id="showArchived" style="width:auto">
-        <option value="0">不显示已停用</option>
-        <option value="1">显示已停用</option>
+        <option value="0" data-t>不显示已停用</option>
+        <option value="1" data-t>显示已停用</option>
       </select>
     </div>
     <div class="chips" id="chips"></div>
@@ -158,6 +166,42 @@
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { staffEmail, staffPassword, STAFF_DOMAIN } from "./staff-id.mjs";
+import { EN, CAT_EN } from "./i18n-en.js";
+
+// ---------- 语言 中文 / English ----------
+let LANG = "zh";
+try { if (localStorage.getItem("lang") === "en") LANG = "en"; } catch {}
+const tr = (s, v = {}) => {
+  let out = LANG === "en" ? (EN[s] ?? s) : s;
+  for (const k in v) out = out.split("{" + k + "}").join(v[k]);
+  return out;
+};
+const catName = (c) => (LANG === "en" ? (CAT_EN[c] || c) : c);
+function applyStatic() {
+  document.documentElement.lang = LANG === "en" ? "en" : "zh";
+  document.querySelectorAll("[data-t]").forEach(el => {
+    if (el.dataset.zh === undefined) el.dataset.zh = el.textContent;
+    el.textContent = tr(el.dataset.zh);
+  });
+  document.querySelectorAll("[data-tp]").forEach(el => {
+    if (el.dataset.zhp === undefined) el.dataset.zhp = el.getAttribute("placeholder");
+    el.setAttribute("placeholder", tr(el.dataset.zhp));
+  });
+  document.querySelectorAll(".langBtn").forEach(b => {
+    const inHeader = !!b.closest("header");
+    b.textContent = LANG === "en" ? (inHeader ? "中文" : "🌐 中文") : (inHeader ? "EN" : "🌐 English");
+  });
+  document.title = tr("Eternalgy 到期提醒");
+}
+let onLangChange = null;
+function setLang(l) {
+  LANG = l;
+  try { localStorage.setItem("lang", l); } catch {}
+  applyStatic();
+  if (onLangChange) onLangChange();
+}
+document.querySelectorAll(".langBtn").forEach(b => b.addEventListener("click", () => setLang(LANG === "en" ? "zh" : "en")));
+applyStatic();
 
 const CATEGORIES = ["车险 Insurance", "Road Tax", "Puspakom", "车卡 Grant", "罚款记录 Saman", "银行贷款文件 Loan", "证书 Certification", "执照 Licence", "其他 Others"];
 // 每个类别的栏位设定（没写的就用默认）
@@ -193,7 +237,7 @@ function fmtExtra(f, v) {
   if (v === null || v === undefined || v === "") return "—";
   if (f.type === "money") return "RM " + Number(v).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   if (f.type === "rate") return v + "%";
-  if (f.type === "months") return v + " 个月";
+  if (f.type === "months") return v + tr(" 个月");
   if (f.type === "date") return fmtDate(v);
   return v;
 }
@@ -206,7 +250,7 @@ function extraInput(f, v) {
   else if (f.type === "money" || f.type === "rate") inp = `<input ${common} type="number" step="0.01" min="0" inputmode="decimal" value="${val}">`;
   else if (f.type === "months") inp = `<input ${common} type="number" step="1" min="0" inputmode="numeric" value="${val}">`;
   else inp = `<input ${common} value="${val}">`;
-  return `<div ${f.type === "textarea" ? 'style="grid-column:1/-1"' : ""}><label>${esc(f.label)}</label>${inp}${f.hint ? `<div class="hint">${esc(f.hint)}</div>` : ""}</div>`;
+  return `<div ${f.type === "textarea" ? 'style="grid-column:1/-1"' : ""}><label>${esc(tr(f.label))}</label>${inp}${f.hint ? `<div class="hint">${esc(tr(f.hint))}</div>` : ""}</div>`;
 }
 const SOON_DAYS = 30;
 const TRASH_DAYS = 100; // 垃圾桶保留天数（每天自动检查时清掉过期的）
@@ -251,14 +295,14 @@ function status(r) {
   return "ok";
 }
 function daysText(r) {
-  if (r.archived) return "已停用";
+  if (r.archived) return tr("已停用");
   const s = status(r);
-  if (s === "resolved") return "已解决";
-  if (s === "none") return "无到期日";
+  if (s === "resolved") return tr("已解决");
+  if (s === "none") return tr("无到期日");
   const d = daysLeft(r.expiry_date);
-  if (d < 0) return `过期 ${-d} 天`;
-  if (d === 0) return "今天到期";
-  return `剩 ${d} 天`;
+  if (d < 0) return tr("过期 {n} 天", { n: -d });
+  if (d === 0) return tr("今天到期");
+  return tr("剩 {n} 天", { n: d });
 }
 function fmtSize(n) {
   if (!n) return "";
@@ -295,18 +339,18 @@ $("loginForm").addEventListener("submit", async (e) => {
   let email, password;
   if (loginMode === "staff") {
     const name = $("loginName").value.trim(), pin = $("loginPin").value;
-    if (!name) { $("loginErr").textContent = "请填名字"; return; }
-    if (!/^\d{4}$/.test(pin)) { $("loginErr").textContent = "PIN 要 4 位数字"; return; }
+    if (!name) { $("loginErr").textContent = tr("请填名字"); return; }
+    if (!/^\d{4}$/.test(pin)) { $("loginErr").textContent = tr("PIN 要 4 位数字"); return; }
     email = staffEmail(name); password = staffPassword(pin);
   } else {
     email = $("loginEmail").value.trim(); password = $("loginPass").value;
-    if (!email || !password) { $("loginErr").textContent = "请填 Email 和密码"; return; }
+    if (!email || !password) { $("loginErr").textContent = tr("请填 Email 和密码"); return; }
   }
   $("loginBtn").disabled = true;
   const { error } = await sb.auth.signInWithPassword({ email, password });
   $("loginBtn").disabled = false;
   if (error) {
-    $("loginErr").textContent = loginMode === "staff" ? "登入失败：名字或 PIN 不正确" : "登入失败：Email 或密码不正确";
+    $("loginErr").textContent = tr(loginMode === "staff" ? "登入失败：名字或 PIN 不正确" : "登入失败：Email 或密码不正确");
   } else if (loginMode === "staff") {
     try { localStorage.setItem("lastStaffName", $("loginName").value.trim()); } catch {}
     $("loginPin").value = "";
@@ -332,8 +376,8 @@ async function onSession(session) {
   const me = (session.user.email || "").toLowerCase();
   state.isAdmin = (adm || []).some(a => (a.email || "").toLowerCase() === me);
   const isStaff = (session.user.email || "").endsWith("@" + STAFF_DOMAIN);
-  $("whoEmail").textContent = isStaff ? (session.user.user_metadata?.name || "员工") : session.user.email;
-  $("whoRole").textContent = state.isAdmin ? "管理员（可修改）" : "只能查看";
+  $("whoEmail").textContent = isStaff ? (session.user.user_metadata?.name || tr("员工")) : session.user.email;
+  $("whoRole").textContent = tr(state.isAdmin ? "管理员（可修改）" : "只能查看");
   $("addBtn").classList.toggle("hidden", !state.isAdmin);
   $("staffBtn").classList.toggle("hidden", !state.isAdmin);
   $("trashBtn").classList.toggle("hidden", !state.isAdmin);
@@ -345,7 +389,7 @@ async function onSession(session) {
 // ---------- 读取 ----------
 async function loadRecords() {
   const { data, error } = await sb.from("records").select("*").order("expiry_date", { ascending: true });
-  if (error) { toast("读取资料失败：" + error.message); return; }
+  if (error) { toast(tr("读取资料失败：") + error.message); return; }
   state.all = data || [];
   state.records = state.all.filter(r => !r.deleted_at);
   render();
@@ -361,7 +405,7 @@ function render() {
   document.querySelectorAll(".stat").forEach(b => b.classList.toggle("active", b.dataset.f === state.filter));
 
   const cats = ["全部", ...CATEGORIES];
-  $("chips").innerHTML = cats.map(c => `<button class="chip ${c===state.cat?"active":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  $("chips").innerHTML = cats.map(c => `<button class="chip ${c===state.cat?"active":""}" data-c="${esc(c)}">${esc(c === "全部" ? tr("全部") : catName(c))}</button>`).join("");
 
   const q = state.q.toLowerCase();
   let rows = state.records.filter(r => {
@@ -375,7 +419,7 @@ function render() {
   rows.sort((a,b) => (a.archived - b.archived) || sortKey(a).localeCompare(sortKey(b)));
 
   if (!rows.length) {
-    $("list").innerHTML = `<div class="empty">${state.records.length ? "没有符合的记录" : (state.isAdmin ? "还没有记录，按上面的「＋ 新增」开始" : "还没有记录")}</div>`;
+    $("list").innerHTML = `<div class="empty">${tr(state.records.length ? "没有符合的记录" : (state.isAdmin ? "还没有记录，按上面的「＋ 新增」开始" : "还没有记录"))}</div>`;
     return;
   }
   $("list").innerHTML = rows.map(r => {
@@ -385,7 +429,7 @@ function render() {
     return `<div class="item s-${s}" data-id="${r.id}">
       <div class="main">
         <div class="t">${esc(r.title)}</div>
-        <div class="sub"><span class="tag">${esc(r.category)}</span>${esc([r.holder, r.extra?.staff, r.extra?.bank].filter(Boolean).join(" · "))}${nFiles ? ` · 📎${nFiles}` : ""}</div>
+        <div class="sub"><span class="tag">${esc(catName(r.category))}</span>${esc([r.holder, r.extra?.staff, r.extra?.bank].filter(Boolean).join(" · "))}${nFiles ? ` · 📎${nFiles}` : ""}</div>
       </div>
       <div class="days"><div class="d"><span class="pill ${pillCls}">${daysText(r)}</span></div><div class="date">${fmtDate(r.expiry_date)}</div></div>
     </div>`;
@@ -423,7 +467,7 @@ function closeModal() { $("modalRoot").innerHTML = ""; }
 async function openFile(path) {
   const w = window.open("", "_blank");
   const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, 600);
-  if (error || !data?.signedUrl) { if (w) w.close(); toast("打不开文件：" + (error?.message || "")); return; }
+  if (error || !data?.signedUrl) { if (w) w.close(); toast(tr("打不开文件：") + (error?.message || "")); return; }
   if (w) w.location.href = data.signedUrl; else location.href = data.signedUrl;
 }
 function safeExt(name) {
@@ -434,7 +478,7 @@ async function uploadFiles(recordId, fileList) {
   for (const f of fileList) {
     const path = `${recordId}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${safeExt(f.name)}`;
     const { error } = await sb.storage.from(BUCKET).upload(path, f, { contentType: f.type || undefined, upsert: false });
-    if (error) throw new Error(`上传「${f.name}」失败：${error.message}`);
+    if (error) throw new Error(tr("上传「{n}」失败：", { n: f.name }) + error.message);
     out.push({ path, name: f.name, size: f.size, type: f.type, uploaded_at: new Date().toISOString() });
   }
   return out;
@@ -444,12 +488,12 @@ async function removeFiles(paths) {
   if (p.length) await sb.storage.from(BUCKET).remove(p);
 }
 function filesHtml(files, removable = false) {
-  if (!files?.length) return `<div class="hint">没有文件</div>`;
+  if (!files?.length) return `<div class="hint">${tr("没有文件")}</div>`;
   return `<div class="files">${files.map((f,i) => `
     <div class="file"><span>${/pdf$/i.test(f.name||"") ? "📄" : /\.(jpe?g|png|heic|webp|gif)$/i.test(f.name||"") ? "🖼️" : "📎"}</span>
       <span class="nm">${esc(f.name)}</span><span class="hint">${fmtSize(f.size)}</span>
-      <button type="button" data-open="${esc(f.path)}">打开</button>
-      ${removable ? `<button type="button" class="rm" data-rm="${i}">删除</button>` : ""}
+      <button type="button" data-open="${esc(f.path)}">${tr("打开")}</button>
+      ${removable ? `<button type="button" class="rm" data-rm="${i}">${tr("删除")}</button>` : ""}
     </div>`).join("")}</div>`;
 }
 function wireOpenButtons(root) {
@@ -463,28 +507,28 @@ function openDetail(r) {
   const pillCls = s === "expired" ? "expired" : s === "soon" ? "soon" : s === "ok" ? "ok" : "archived";
   const hist = (r.history || []).slice().reverse();
   const ov = openModal(`
-    <div class="head"><div><span class="tag">${esc(r.category)}</span><h3>${esc(r.title)}</h3></div><button class="x" data-close>✕</button></div>
+    <div class="head"><div><span class="tag">${esc(catName(r.category))}</span><h3>${esc(r.title)}</h3></div><button class="x" data-close>✕</button></div>
     <div><span class="pill ${pillCls}">${daysText(r)}</span></div>
     <dl class="kv">
-      ${!c.noExpiry || r.expiry_date ? `<dt>${esc(c.expiry)}</dt><dd><b>${fmtDate(r.expiry_date)}</b></dd>` : ""}
-      <dt>${esc(c.issue)}</dt><dd>${fmtDate(r.issue_date)}</dd>
-      <dt>${esc(c.holder)}</dt><dd>${esc(r.holder || "—")}</dd>
-      ${c.ref || r.ref_no ? `<dt>${esc(c.ref || "号码")}</dt><dd>${esc(r.ref_no || "—")}</dd>` : ""}
-      ${c.extra.map(f => `<dt>${esc(f.label.replace(/\s*\((RM|%)\)/, ""))}</dt><dd style="white-space:pre-wrap">${esc(fmtExtra(f, r.extra?.[f.k]))}</dd>`).join("")}
-      <dt>备注</dt><dd style="white-space:pre-wrap">${esc(r.notes || "—")}</dd>
+      ${!c.noExpiry || r.expiry_date ? `<dt>${esc(tr(c.expiry))}</dt><dd><b>${fmtDate(r.expiry_date)}</b></dd>` : ""}
+      <dt>${esc(tr(c.issue))}</dt><dd>${fmtDate(r.issue_date)}</dd>
+      <dt>${esc(tr(c.holder))}</dt><dd>${esc(r.holder || "—")}</dd>
+      ${c.ref || r.ref_no ? `<dt>${esc(tr(c.ref || "号码"))}</dt><dd>${esc(r.ref_no || "—")}</dd>` : ""}
+      ${c.extra.map(f => `<dt>${esc(tr(f.label).replace(/\s*\((RM|%)\)/, ""))}</dt><dd style="white-space:pre-wrap">${esc(fmtExtra(f, r.extra?.[f.k]))}</dd>`).join("")}
+      <dt>${tr("备注")}</dt><dd style="white-space:pre-wrap">${esc(r.notes || "—")}</dd>
     </dl>
-    <div class="section-t">文件</div>
+    <div class="section-t">${tr("文件")}</div>
     ${filesHtml(r.files)}
-    ${hist.length ? `<div class="section-t">续期记录</div>${hist.map(h => `
-      <div class="hist"><div>旧到期日 <b>${fmtDate(h.expiry_date)}</b>${h.ref_no ? ` · ${esc(h.ref_no)}` : ""} <span class="hint">（${(h.renewed_at||"").slice(0,10)} 续期）</span></div>
+    ${hist.length ? `<div class="section-t">${tr("续期记录")}</div>${hist.map(h => `
+      <div class="hist"><div>${tr("旧到期日")} <b>${fmtDate(h.expiry_date)}</b>${h.ref_no ? ` · ${esc(h.ref_no)}` : ""} <span class="hint">${tr("（{d} 续期）", { d: (h.renewed_at||"").slice(0,10) })}</span></div>
       ${(h.files||[]).length ? filesHtml(h.files) : ""}</div>`).join("")}` : ""}
     ${state.isAdmin ? `<div class="actions">
-      ${c.renew ? `<button class="btn primary" id="dRenew">🔄 续期</button>` : ""}
-      <button class="btn" id="dEdit">✏️ 编辑</button>
-      <button class="btn" id="dArchive">${r.archived ? "♻️ 恢复" : "⏸ 停用"}</button>
-      <button class="btn danger" id="dDel">🗑 删除</button>
+      ${c.renew ? `<button class="btn primary" id="dRenew">${tr("🔄 续期")}</button>` : ""}
+      <button class="btn" id="dEdit">${tr("✏️ 编辑")}</button>
+      <button class="btn" id="dArchive">${tr(r.archived ? "♻️ 恢复" : "⏸ 停用")}</button>
+      <button class="btn danger" id="dDel">${tr("🗑 删除")}</button>
     </div>
-    <div class="hint" style="margin-top:8px">「停用」= 不再需要续期（例如车已卖掉），不会再发提醒，资料保留。</div>` : ""}
+    <div class="hint" style="margin-top:8px">${tr("「停用」= 不再需要续期（例如车已卖掉），不会再发提醒，资料保留。")}</div>` : ""}
   `);
   wireOpenButtons(ov);
   if (!state.isAdmin) return;
@@ -492,14 +536,14 @@ function openDetail(r) {
   ov.querySelector("#dEdit").onclick = () => openForm(r);
   ov.querySelector("#dArchive").onclick = async () => {
     const { error } = await sb.from("records").update({ archived: !r.archived, updated_at: new Date().toISOString() }).eq("id", r.id);
-    if (error) return toast("失败：" + error.message);
-    closeModal(); toast(r.archived ? "已恢复" : "已停用"); loadRecords();
+    if (error) return toast(tr("失败：") + error.message);
+    closeModal(); toast(tr(r.archived ? "已恢复" : "已停用")); loadRecords();
   };
   ov.querySelector("#dDel").onclick = async () => {
-    if (!confirm(`把「${r.title}」移到垃圾桶？\n${TRASH_DAYS} 天内可以在「🗑 垃圾桶」还原。`)) return;
+    if (!confirm(tr("把「{t}」移到垃圾桶？\n{d} 天内可以在「🗑 垃圾桶」还原。", { t: r.title, d: TRASH_DAYS }))) return;
     const { error } = await sb.from("records").update({ deleted_at: new Date().toISOString() }).eq("id", r.id);
-    if (error) return toast("删除失败：" + error.message);
-    closeModal(); toast("已移到垃圾桶"); loadRecords();
+    if (error) return toast(tr("删除失败：") + error.message);
+    closeModal(); toast(tr("已移到垃圾桶")); loadRecords();
   };
 }
 
@@ -509,27 +553,27 @@ function openForm(r) {
   let keptFiles = isNew ? [] : [...(r.files || [])];
   const removed = []; // 被拿掉的文件 → 放进垃圾桶
   const ov = openModal(`
-    <div class="head"><h3>${isNew ? "新增记录" : "编辑记录"}</h3><button class="x" data-close>✕</button></div>
+    <div class="head"><h3>${tr(isNew ? "新增记录" : "编辑记录")}</h3><button class="x" data-close>✕</button></div>
     <form id="f">
-      <label>类别 *</label>
-      <select class="inp" name="category" required>${CATEGORIES.map(c => `<option ${r?.category===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
-      <label>名称 *</label>
-      <input class="inp" name="title" required placeholder="例：Hilux 车险 / CIDB 证书 / 电工执照" value="${esc(r?.title)}">
+      <label>${tr("类别")} *</label>
+      <select class="inp" name="category" required>${CATEGORIES.map(c => `<option value="${esc(c)}" ${r?.category===c?"selected":""}>${esc(catName(c))}</option>`).join("")}</select>
+      <label>${tr("名称")} *</label>
+      <input class="inp" name="title" required placeholder="${tr("例：Hilux 车险 / CIDB 证书 / 电工执照")}" value="${esc(r?.title)}">
       <div class="grid2">
-        <div><label id="holderLbl">车牌 / 持有人</label><input class="inp" name="holder" placeholder="例：VKA 1234 / 陈大明" value="${esc(r?.holder)}"></div>
+        <div><label id="holderLbl">车牌 / 持有人</label><input class="inp" name="holder" placeholder="${tr("例：VKA 1234 / 陈大明")}" value="${esc(r?.holder)}"></div>
         <div id="refBox"><label id="refLbl">保单 / 证件号码</label><input class="inp" name="ref_no" value="${esc(r?.ref_no)}"></div>
         <div><label id="issueLbl">发出 / 开始日</label><input class="inp" type="date" name="issue_date" value="${esc(r?.issue_date || "")}"></div>
         <div id="expBox"><label id="expLbl">到期日 *</label><input class="inp" type="date" name="expiry_date" value="${esc(r?.expiry_date || "")}"></div>
       </div>
       <div class="grid2" id="extraBox"></div>
-      <label>备注</label>
-      <textarea class="inp" name="notes" placeholder="例：保险公司、代理电话、续期要准备的东西">${esc(r?.notes)}</textarea>
-      <label>文件</label>
+      <label>${tr("备注")}</label>
+      <textarea class="inp" name="notes" placeholder="${tr("例：保险公司、代理电话、续期要准备的东西")}">${esc(r?.notes)}</textarea>
+      <label>${tr("文件")}</label>
       <div id="kept"></div>
       <input class="inp" type="file" name="newfiles" multiple accept=".pdf,image/*,.doc,.docx,.xls,.xlsx" style="margin-top:6px">
-      <div class="hint">可以一次选几个文件（PDF、照片都可以，用手机可以直接拍照）。</div>
+      <div class="hint">${tr("可以一次选几个文件（PDF、照片都可以，用手机可以直接拍照）。")}</div>
       <div class="err" id="fErr"></div>
-      <div class="actions"><button type="button" class="btn" data-close>取消</button><button class="btn primary" id="fSave">保存</button></div>
+      <div class="actions"><button type="button" class="btn" data-close>${tr("取消")}</button><button class="btn primary" id="fSave">${tr("保存")}</button></div>
     </form>
   `);
   const drawKept = () => {
@@ -546,11 +590,11 @@ function openForm(r) {
   const syncCat = () => {
     const c = cc(catSel.value);
     ov.querySelector("#refBox").classList.toggle("hidden", !c.ref);
-    if (c.ref) ov.querySelector("#refLbl").textContent = c.ref;
-    ov.querySelector("#holderLbl").textContent = c.holder;
-    ov.querySelector("#issueLbl").textContent = c.issue;
+    if (c.ref) ov.querySelector("#refLbl").textContent = tr(c.ref);
+    ov.querySelector("#holderLbl").textContent = tr(c.holder);
+    ov.querySelector("#issueLbl").textContent = tr(c.issue);
     ov.querySelector("#expBox").classList.toggle("hidden", c.noExpiry);
-    ov.querySelector("#expLbl").textContent = c.expiry + " *";
+    ov.querySelector("#expLbl").textContent = tr(c.expiry) + " *";
     ov.querySelector("input[name=expiry_date]").required = !c.noExpiry;
     const box = ov.querySelector("#extraBox");
     box.innerHTML = c.extra.map(f => extraInput(f, extraVals[f.k])).join("");
@@ -561,7 +605,7 @@ function openForm(r) {
   ov.querySelector("#f").addEventListener("submit", async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
-    const btn = ov.querySelector("#fSave"); btn.disabled = true; btn.textContent = "保存中…";
+    const btn = ov.querySelector("#fSave"); btn.disabled = true; btn.textContent = tr("保存中…");
     try {
       const id = isNew ? crypto.randomUUID() : r.id;
       const newFiles = await uploadFiles(id, fd.getAll("newfiles").filter(f => f && f.size));
@@ -592,10 +636,10 @@ function openForm(r) {
         ? await sb.from("records").insert({ id, ...row })
         : await sb.from("records").update(row).eq("id", id);
       if (error) { await removeFiles(newFiles.map(f => f.path)); throw new Error(error.message); }
-      closeModal(); toast(removed.length ? "已保存（删掉的文件在垃圾桶）" : "已保存"); loadRecords();
+      closeModal(); toast(tr(removed.length ? "已保存（删掉的文件在垃圾桶）" : "已保存")); loadRecords();
     } catch (err) {
       ov.querySelector("#fErr").textContent = err.message;
-      btn.disabled = false; btn.textContent = "保存";
+      btn.disabled = false; btn.textContent = tr("保存");
     }
   });
 }
@@ -603,28 +647,28 @@ function openForm(r) {
 // ---------- 续期 ----------
 function openRenew(r) {
   const ov = openModal(`
-    <div class="head"><div><span class="tag">${esc(r.category)}</span><h3>续期：${esc(r.title)}</h3></div><button class="x" data-close>✕</button></div>
-    <div class="hint">旧的到期日 <b>${fmtDate(r.expiry_date)}</b> 和旧文件会自动存进「续期记录」。</div>
+    <div class="head"><div><span class="tag">${esc(catName(r.category))}</span><h3>${tr("续期：")}${esc(r.title)}</h3></div><button class="x" data-close>✕</button></div>
+    <div class="hint">${tr("旧的到期日 {d} 和旧文件会自动存进「续期记录」。", { d: "<b>" + fmtDate(r.expiry_date) + "</b>" })}</div>
     <form id="rf">
       <div class="grid2">
-        <div><label>新的开始日</label><input class="inp" type="date" name="issue_date" value="${esc(r.expiry_date)}"></div>
-        <div><label>新的到期日 *</label><input class="inp" type="date" name="expiry_date" required></div>
+        <div><label>${tr("新的开始日")}</label><input class="inp" type="date" name="issue_date" value="${esc(r.expiry_date)}"></div>
+        <div><label>${tr("新的到期日")} *</label><input class="inp" type="date" name="expiry_date" required></div>
       </div>
-      ${refLabel(r.category) ? `<label>新的 ${esc(refLabel(r.category))}（不变可以留空）</label>
+      ${refLabel(r.category) ? `<label>${tr("新的 {n}（不变可以留空）", { n: esc(tr(refLabel(r.category))) })}</label>
       <input class="inp" name="ref_no" placeholder="${esc(r.ref_no || "")}">` : ""}
-      <label>上传新的文件</label>
+      <label>${tr("上传新的文件")}</label>
       <input class="inp" type="file" name="newfiles" multiple accept=".pdf,image/*,.doc,.docx,.xls,.xlsx">
       <div class="err" id="rErr"></div>
-      <div class="actions"><button type="button" class="btn" data-close>取消</button><button class="btn primary" id="rSave">确认续期</button></div>
+      <div class="actions"><button type="button" class="btn" data-close>${tr("取消")}</button><button class="btn primary" id="rSave">${tr("确认续期")}</button></div>
     </form>
   `);
   ov.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeModal));
   ov.querySelector("#rf").addEventListener("submit", async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
-    const btn = ov.querySelector("#rSave"); btn.disabled = true; btn.textContent = "处理中…";
+    const btn = ov.querySelector("#rSave"); btn.disabled = true; btn.textContent = tr("处理中…");
     try {
-      if (fd.get("expiry_date") <= r.expiry_date && !confirm("新的到期日没有比旧的晚，确定吗？")) { btn.disabled = false; btn.textContent = "确认续期"; return; }
+      if (fd.get("expiry_date") <= r.expiry_date && !confirm(tr("新的到期日没有比旧的晚，确定吗？"))) { btn.disabled = false; btn.textContent = tr("确认续期"); return; }
       const newFiles = await uploadFiles(r.id, fd.getAll("newfiles").filter(f => f && f.size));
       const history = [...(r.history || []), {
         expiry_date: r.expiry_date, issue_date: r.issue_date, ref_no: r.ref_no,
@@ -641,10 +685,10 @@ function openRenew(r) {
         updated_at: new Date().toISOString(),
       }).eq("id", r.id);
       if (error) { await removeFiles(newFiles.map(f => f.path)); throw new Error(error.message); }
-      closeModal(); toast("续期完成 ✅"); loadRecords();
+      closeModal(); toast(tr("续期完成 ✅")); loadRecords();
     } catch (err) {
       ov.querySelector("#rErr").textContent = err.message;
-      btn.disabled = false; btn.textContent = "确认续期";
+      btn.disabled = false; btn.textContent = tr("确认续期");
     }
   });
 }
@@ -658,48 +702,48 @@ async function staffApi(payload) {
     body: JSON.stringify(payload),
   });
   let out = {};
-  try { out = await res.json(); } catch { out = { error: `服务器错误 (${res.status})` }; }
-  if (!res.ok || out.error) throw new Error(out.error || `服务器错误 (${res.status})`);
+  try { out = await res.json(); } catch { out = { error: tr("服务器错误") + ` (${res.status})` }; }
+  if (!res.ok || out.error) throw new Error(out.error ? tr(out.error) : tr("服务器错误") + ` (${res.status})`);
   return out;
 }
 const askPin = (msg) => {
   const p = prompt(msg);
   if (p === null) return null;
-  if (!/^\d{4}$/.test(p.trim())) { alert("PIN 要 4 位数字"); return null; }
+  if (!/^\d{4}$/.test(p.trim())) { alert(tr("PIN 要 4 位数字")); return null; }
   return p.trim();
 };
 function openStaff() {
   const ov = openModal(`
-    <div class="head"><div><h3>👥 员工账号</h3><div class="hint">员工用「名字 + 4 位 PIN」登入，只能查看，不能修改。</div></div><button class="x" data-close>✕</button></div>
+    <div class="head"><div><h3>${tr("👥 员工账号")}</h3><div class="hint">${tr("员工用「名字 + 4 位 PIN」登入，只能查看，不能修改。")}</div></div><button class="x" data-close>✕</button></div>
     <form id="sf" class="grid2" style="align-items:end">
-      <div><label>名字</label><input class="inp" name="name" required maxlength="20" placeholder="例：Annie"></div>
-      <div><label>4 位 PIN</label><input class="inp pin" name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="1234"></div>
+      <div><label>${tr("名字")}</label><input class="inp" name="name" required maxlength="20" placeholder="${tr("例：Annie")}"></div>
+      <div><label>${tr("4 位 PIN")}</label><input class="inp pin" name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="1234"></div>
     </form>
-    <button class="btn primary" id="sfAdd" style="width:100%;margin-top:10px">＋ 新增员工</button>
+    <button class="btn primary" id="sfAdd" style="width:100%;margin-top:10px">${tr("＋ 新增员工")}</button>
     <div class="err" id="sErr"></div>
-    <div class="section-t">员工名单</div>
-    <div id="sList"><div class="hint">读取中…</div></div>
+    <div class="section-t">${tr("员工名单")}</div>
+    <div id="sList"><div class="hint">${tr("读取中…")}</div></div>
   `);
   const draw = async () => {
     try {
       const { staff } = await staffApi({ action: "list" });
       ov.querySelector("#sList").innerHTML = staff.length ? staff.map(u => `
         <div class="staffrow"><span class="nm">${esc(u.name)}</span>
-          <span class="hint">${u.last_sign_in_at ? "最近登入 " + u.last_sign_in_at.slice(0,10) : "还没登入过"}</span>
-          <button data-reset="${u.id}" data-n="${esc(u.name)}">改 PIN</button>
-          <button class="rm" data-del="${u.id}" data-n="${esc(u.name)}">删除</button></div>`).join("")
-        : `<div class="hint">还没有员工</div>`;
+          <span class="hint">${u.last_sign_in_at ? tr("最近登入 ") + u.last_sign_in_at.slice(0,10) : tr("还没登入过")}</span>
+          <button data-reset="${u.id}" data-n="${esc(u.name)}">${tr("改 PIN")}</button>
+          <button class="rm" data-del="${u.id}" data-n="${esc(u.name)}">${tr("删除")}</button></div>`).join("")
+        : `<div class="hint">${tr("还没有员工")}</div>`;
       ov.querySelectorAll("[data-reset]").forEach(b => b.onclick = async () => {
-        const pin = askPin(`「${b.dataset.n}」的新 PIN（4 位数字）：`); if (!pin) return;
-        try { await staffApi({ action: "reset", id: b.dataset.reset, pin }); toast("PIN 已更改"); } catch (e) { ov.querySelector("#sErr").textContent = e.message; }
+        const pin = askPin(tr("「{n}」的新 PIN（4 位数字）：", { n: b.dataset.n })); if (!pin) return;
+        try { await staffApi({ action: "reset", id: b.dataset.reset, pin }); toast(tr("PIN 已更改")); } catch (e) { ov.querySelector("#sErr").textContent = tr(e.message); }
       });
       ov.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
-        if (!confirm(`确定删除员工「${b.dataset.n}」？删除后他就不能再登入。`)) return;
-        try { await staffApi({ action: "delete", id: b.dataset.del }); toast("已删除"); draw(); } catch (e) { ov.querySelector("#sErr").textContent = e.message; }
+        if (!confirm(tr("确定删除员工「{n}」？删除后他就不能再登入。", { n: b.dataset.n }))) return;
+        try { await staffApi({ action: "delete", id: b.dataset.del }); toast(tr("已删除")); draw(); } catch (e) { ov.querySelector("#sErr").textContent = tr(e.message); }
       });
     } catch (e) {
       ov.querySelector("#sList").innerHTML = "";
-      ov.querySelector("#sErr").textContent = e.message;
+      ov.querySelector("#sErr").textContent = tr(e.message);
     }
   };
   const f = ov.querySelector("#sf");
@@ -707,11 +751,11 @@ function openStaff() {
   ov.querySelector("#sfAdd").onclick = async () => {
     ov.querySelector("#sErr").textContent = "";
     const name = f.name.value.trim(), pin = f.pin.value.trim();
-    if (!name) return ov.querySelector("#sErr").textContent = "请填名字";
-    if (!/^\d{4}$/.test(pin)) return ov.querySelector("#sErr").textContent = "PIN 要 4 位数字";
+    if (!name) return ov.querySelector("#sErr").textContent = tr("请填名字");
+    if (!/^\d{4}$/.test(pin)) return ov.querySelector("#sErr").textContent = tr("PIN 要 4 位数字");
     const btn = ov.querySelector("#sfAdd"); btn.disabled = true;
-    try { await staffApi({ action: "create", name, pin }); toast(`已新增「${name}」`); f.reset(); draw(); }
-    catch (e) { ov.querySelector("#sErr").textContent = e.message; }
+    try { await staffApi({ action: "create", name, pin }); toast(tr("已新增「{n}」", { n: name })); f.reset(); draw(); }
+    catch (e) { ov.querySelector("#sErr").textContent = tr(e.message); }
     btn.disabled = false;
   };
   f.addEventListener("submit", e => { e.preventDefault(); ov.querySelector("#sfAdd").click(); });
@@ -730,18 +774,18 @@ function openTrash() {
   const delFiles = all.flatMap(r => (r.trash_files || []).map((f, i) => ({ f, i, r })))
     .sort((a,b) => (b.f.removed_at||"").localeCompare(a.f.removed_at||""));
   const ov = openModal(`
-    <div class="head"><div><h3>🗑 垃圾桶</h3><div class="hint">删掉的东西会留 ${TRASH_DAYS} 天，之后系统自动清掉。</div></div><button class="x" data-close>✕</button></div>
-    <div class="section-t">删掉的记录（${delRecs.length}）</div>
+    <div class="head"><div><h3>${tr("🗑 垃圾桶")}</h3><div class="hint">${tr("删掉的东西会留 {d} 天，之后系统自动清掉。", { d: TRASH_DAYS })}</div></div><button class="x" data-close>✕</button></div>
+    <div class="section-t">${tr("删掉的记录")} (${delRecs.length})</div>
     ${delRecs.length ? delRecs.map(r => `
-      <div class="staffrow"><span class="nm">${esc(r.title)}<div class="hint" style="font-weight:400">${esc(r.category)}${r.holder ? " · " + esc(r.holder) : ""} · ${r.deleted_at.slice(0,10)} 删除 · 还剩 ${daysLeftInTrash(r.deleted_at)} 天</div></span>
-        <button data-rrec="${r.id}">还原</button>
-        <button class="rm" data-prec="${r.id}">永久删除</button></div>`).join("") : `<div class="hint">没有</div>`}
-    <div class="section-t">删掉的文件（${delFiles.length}）</div>
+      <div class="staffrow"><span class="nm">${esc(r.title)}<div class="hint" style="font-weight:400">${esc(catName(r.category))}${r.holder ? " · " + esc(r.holder) : ""} · ${tr("{d} 删除 · 还剩 {n} 天", { d: r.deleted_at.slice(0,10), n: daysLeftInTrash(r.deleted_at) })}</div></span>
+        <button data-rrec="${r.id}">${tr("还原")}</button>
+        <button class="rm" data-prec="${r.id}">${tr("永久删除")}</button></div>`).join("") : `<div class="hint">${tr("没有")}</div>`}
+    <div class="section-t">${tr("删掉的文件")} (${delFiles.length})</div>
     ${delFiles.length ? delFiles.map(({f, i, r}) => `
-      <div class="staffrow"><span class="nm" style="min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(f.name)}<div class="hint" style="font-weight:400">来自「${esc(r.title)}」${r.deleted_at ? "（记录也在垃圾桶）" : ""} · 还剩 ${daysLeftInTrash(f.removed_at || r.updated_at)} 天</div></span>
-        <button data-open="${esc(f.path)}">打开</button>
-        ${r.deleted_at ? "" : `<button data-rfile="${r.id}|${i}">还原</button>`}
-        <button class="rm" data-pfile="${r.id}|${i}">永久删除</button></div>`).join("") : `<div class="hint">没有</div>`}
+      <div class="staffrow"><span class="nm" style="min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(f.name)}<div class="hint" style="font-weight:400">${tr("来自「{t}」", { t: esc(r.title) })}${r.deleted_at ? tr("（记录也在垃圾桶）") : ""} · ${tr("还剩 {n} 天", { n: daysLeftInTrash(f.removed_at || r.updated_at) })}</div></span>
+        <button data-open="${esc(f.path)}">${tr("打开")}</button>
+        ${r.deleted_at ? "" : `<button data-rfile="${r.id}|${i}">${tr("还原")}</button>`}
+        <button class="rm" data-pfile="${r.id}|${i}">${tr("永久删除")}</button></div>`).join("") : `<div class="hint">${tr("没有")}</div>`}
     <div class="err" id="tErr"></div>
   `);
   wireOpenButtons(ov);
@@ -751,33 +795,45 @@ function openTrash() {
 
   ov.querySelectorAll("[data-rrec]").forEach(b => b.onclick = async () => {
     const { error } = await sb.from("records").update({ deleted_at: null, updated_at: new Date().toISOString() }).eq("id", b.dataset.rrec);
-    if (error) return fail(error); done("已还原");
+    if (error) return fail(error); done(tr("已还原"));
   });
   ov.querySelectorAll("[data-prec]").forEach(b => b.onclick = async () => {
     const r = find(b.dataset.prec);
-    if (!confirm(`永久删除「${r.title}」和它所有的文件？\n这个不能再找回来。`)) return;
+    if (!confirm(tr("永久删除「{t}」和它所有的文件？\n这个不能再找回来。", { t: r.title }))) return;
     const paths = [...(r.files||[]), ...(r.trash_files||[]), ...(r.history||[]).flatMap(h => h.files || [])].map(f => f.path);
     const { error } = await sb.from("records").delete().eq("id", r.id);
     if (error) return fail(error);
-    await removeFiles(paths); done("已永久删除");
+    await removeFiles(paths); done(tr("已永久删除"));
   });
   ov.querySelectorAll("[data-rfile]").forEach(b => b.onclick = async () => {
     const [id, i] = b.dataset.rfile.split("|"); const r = find(id);
     const tf = [...(r.trash_files || [])]; const [f] = tf.splice(+i, 1);
     const { removed_at, ...file } = f;
     const { error } = await sb.from("records").update({ files: [...(r.files || []), file], trash_files: tf, updated_at: new Date().toISOString() }).eq("id", id);
-    if (error) return fail(error); done("文件已还原");
+    if (error) return fail(error); done(tr("文件已还原"));
   });
   ov.querySelectorAll("[data-pfile]").forEach(b => b.onclick = async () => {
     const [id, i] = b.dataset.pfile.split("|"); const r = find(id);
     const tf = [...(r.trash_files || [])]; const [f] = tf.splice(+i, 1);
-    if (!confirm(`永久删除文件「${f.name}」？\n这个不能再找回来。`)) return;
+    if (!confirm(tr("永久删除文件「{n}」？\n这个不能再找回来。", { n: f.name }))) return;
     const { error } = await sb.from("records").update({ trash_files: tf }).eq("id", id);
     if (error) return fail(error);
-    await removeFiles([f.path]); done("已永久删除");
+    await removeFiles([f.path]); done(tr("已永久删除"));
   });
 }
 $("trashBtn").addEventListener("click", openTrash);
+
+// 换语言后，重新画画面
+onLangChange = () => {
+  closeModal();
+  $("loginErr").textContent = "";
+  if (state.user) {
+    const isStaff = (state.user.email || "").endsWith("@" + STAFF_DOMAIN);
+    if (isStaff) $("whoEmail").textContent = state.user.user_metadata?.name || tr("员工");
+    $("whoRole").textContent = tr(state.isAdmin ? "管理员（可修改）" : "只能查看");
+    render();
+  }
+};
 
 // 每次回到这个页面时更新天数
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.user) loadRecords(); });
