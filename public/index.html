@@ -210,6 +210,7 @@ const CATEGORIES = ["车险 Insurance", "Road Tax", "Puspakom", "车卡 Grant", 
 const CAT_CFG = {
   "Road Tax": { ref: null },
   "Puspakom": { ref: "Serial No" },
+  "证书 Certification": { holder: "Subject", holderPh: "例：陈大明 / Eternalgy Sdn Bhd", ref: "证书号码" },
   "车卡 Grant": { ref: "车卡号码", issue: "注册日期", noExpiry: true, renew: false },
   "罚款记录 Saman": {
     ref: "罚单号码", issue: "罚款日期", expiry: "缴款期限", holder: "车牌", renew: false, resolvedKey: "resolved_date",
@@ -223,6 +224,11 @@ const CAT_CFG = {
     ref: null, issue: "Letter Offer 日期", expiry: "满期日期", holder: "车牌 / 资产", renew: false,
     extra: [
       { k: "bank", label: "银行" },
+      { k: "branch", label: "分行" },
+      { k: "dealer", label: "经销商" },
+      { k: "hp_account", label: "Hire Purchase 户口号码" },
+      { k: "cash_price", label: "货品现金价 (RM)", type: "money" },
+      { k: "deposit", label: "首期 Deposit (RM)", type: "money" },
       { k: "loan_amount", label: "贷款金额 (RM)", type: "money" },
       { k: "approved_amount", label: "批准金额 (RM)", type: "money" },
       { k: "rate", label: "Rate (%)", type: "rate" },
@@ -592,6 +598,7 @@ function openForm(r) {
     ov.querySelector("#refBox").classList.toggle("hidden", !c.ref);
     if (c.ref) ov.querySelector("#refLbl").textContent = tr(c.ref);
     ov.querySelector("#holderLbl").textContent = tr(c.holder);
+    ov.querySelector("input[name=holder]").placeholder = tr(c.holderPh || "例：VKA 1234 / 陈大明");
     ov.querySelector("#issueLbl").textContent = tr(c.issue);
     ov.querySelector("#expBox").classList.toggle("hidden", c.noExpiry);
     ov.querySelector("#expLbl").textContent = tr(c.expiry) + " *";
