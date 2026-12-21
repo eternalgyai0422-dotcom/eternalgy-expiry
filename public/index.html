@@ -203,13 +203,22 @@ function setLang(l) {
 document.querySelectorAll(".langBtn").forEach(b => b.addEventListener("click", () => setLang(LANG === "en" ? "zh" : "en")));
 applyStatic();
 
-const CATEGORIES = ["车险 Insurance", "Road Tax", "Puspakom", "车卡 Grant", "罚款记录 Saman", "银行贷款文件 Loan", "证书 Certification", "执照 Licence", "其他 Others"];
+const CATEGORIES = ["车险 Insurance", "Road Tax", "Puspakom", "车卡 Grant", "罚款记录 Saman", "银行贷款文件 Loan", "租约 Tenancy Agreement", "证书 Certification", "执照 Licence", "其他 Others"];
 // 每个类别的栏位设定（没写的就用默认）
 //   ref: 号码栏名称（null = 不要这一栏）  issue/expiry/holder: 栏位名称
 //   noExpiry: 不用到期日  renew: 有没有「续期」  resolvedKey: 填了这一栏就算已解决  extra: 这个类别额外的栏位
 const CAT_CFG = {
   "Road Tax": { ref: null },
   "Puspakom": { ref: "Serial No" },
+  "租约 Tenancy Agreement": {
+    ref: null, issue: "租约开始日期", expiry: "租约到期日期", holder: "物业 / 地址", holderPh: "例：Mount Austin 店面 No. 12", renew: true,
+    extra: [
+      { k: "landlord", label: "房东" },
+      { k: "tenant", label: "租客" },
+      { k: "monthly_rent", label: "每月租金 (RM)", type: "money" },
+      { k: "deposit", label: "押金 Deposit (RM)", type: "money" },
+    ],
+  },
   "证书 Certification": { holder: "Subject", holderPh: "例：陈大明 / Eternalgy Sdn Bhd", ref: "证书号码" },
   "车卡 Grant": { ref: "车卡号码", issue: "注册日期", noExpiry: true, renew: false },
   "罚款记录 Saman": {
